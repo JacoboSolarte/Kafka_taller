@@ -4,6 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "post-producer": "node post-producer.js",
+    "trend-detector": "node trend-detector.js",
+    "trends-backend": "node trends-backend.js",
+    "start": "node trends-backend.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],

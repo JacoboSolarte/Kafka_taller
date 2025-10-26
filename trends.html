@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Top Tendencias en Tiempo Real</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; padding: 24px; }
+    h1 { text-align: center; margin-bottom: 16px; }
+    #status { text-align: center; margin-bottom: 12px; color: #94a3b8; }
+    ol { max-width: 520px; margin: 0 auto; padding-left: 24px; }
+    li { background: #1f2937; border-radius: 8px; padding: 12px 16px; margin: 8px 0; display: flex; justify-content: space-between; align-items: center; }
+    .tag { font-weight: 600; color: #38bdf8; }
+    .count { color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <h1>--[ Trending Topics (Top 3 cada 10s) ]--</h1>
+  <div id="status">Conectando al WebSocket...</div>
+  <ol id="list"></ol>
+  <script>
+    const statusEl = document.getElementById('status');
+    const listEl = document.getElementById('list');
+
+    const ws = new WebSocket('ws://localhost:8081');
+    ws.onopen = () => {
+      statusEl.textContent = 'Conectado. Esperando tendencias...';
+    };
+
+    ws.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data); // [["#Kafka", 105], ["#NodeJS", 88], ["#Docker", 45]]
+        // Ordena por cuenta descendente por seguridad
+        data.sort((a, b) => (b[1] || 0) - (a[1] || 0));
+        listEl.innerHTML = '';
+        data.forEach(([tag, count]) => {
+          const li = document.createElement('li');
+          const tagEl = document.createElement('span');
+          tagEl.className = 'tag';
+          tagEl.textContent = tag;
+          const countEl = document.createElement('span');
+          countEl.className = 'count';
+          countEl.textContent = count;
+          li.appendChild(tagEl);
+          li.appendChild(countEl);
+          listEl.appendChild(li);
+        });
+        statusEl.textContent = `Última actualización: ${new Date().toLocaleTimeString()}`;
+      } catch (err) {
+        console.error('Mensaje inválido:', err);
+      }
+    };
+
+    ws.onclose = () => {
+      statusEl.textContent = 'Conexión cerrada.';
+    };
+
+    ws.onerror = (err) => {
+      statusEl.textContent = 'Error en WebSocket.';
+      console.error(err);
+    };
+  </script>
+</body>
+</html>
